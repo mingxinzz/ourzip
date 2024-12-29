@@ -1,369 +1,535 @@
-#pragma warning(disable:4996)
-#include<iostream>
-#include<list>
-#include<cstdio>
-#include<cmath>
-#include<stack>
-#include<queue>
-#include<cstring>
-#include<sstream>
-#include<set>
-#include<string>
-#include<iterator>
-#include<vector>
-#include<map>
-#include<algorithm>
-using namespace std; 
- 
-//ÀûÓÃchar½øĞĞ8Î»Ò»È¡£¬ÕâÑù²»¹ÜÊÇ×Ö·ûÀàĞÍ»¹ÊÇºº×Ö»òÕßÆäËû¸ñÊ½¶¼¿ÉÒÔ½øĞĞÑ¹Ëõ
-const unsigned int N = 256;//char¹²ÓĞ8Î»£¬ÄÇÃ´Ò»¹²×î¶àÓĞ256¸ö¿ÉÄÜµÄ×Ö·û£¬Ò¶½ÚµãÊıÄ¿
-const unsigned int M = 2 * N;//¶ÔÓÚÓµÓĞn¸öÒ¶½áµãµÄhuffmanÊ÷£¬Ò»¹²ÓĞ2*n-1¸ö½áµã£¬Êı×é×îºóÒ»Î»²»´æÊı£¬¹©selectº¯ÊıÑ¡ÔñÊ¹ÓÃ
+#pragma warning(disable : 4996)
+#include <iostream>
+#include <list>
+#include <cstdio>
+#include <cmath>
+#include <stack>
+#include <queue>
+#include <cstring>
+#include <sstream>
+#include <set>
+#include <string>
+#include <iterator>
+#include <vector>
+#include <map>
+#include <algorithm>
+
+#define STB_IMAGE_IMPLEMENTATION
+#define STB_IMAGE_WRITE_IMPLEMENTATION
+#include "stb_image.h"
+#include "stb_image_write.h"
+
+using namespace std;
+
+// ï¿½ï¿½ï¿½ï¿½charï¿½ï¿½ï¿½ï¿½8Î»Ò»È¡ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ö·ï¿½ï¿½ï¿½ï¿½Í»ï¿½ï¿½Çºï¿½ï¿½Ö»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ê½ï¿½ï¿½ï¿½ï¿½ï¿½Ô½ï¿½ï¿½ï¿½Ñ¹ï¿½ï¿½
+const unsigned int N = 256;   // charï¿½ï¿½ï¿½ï¿½8Î»ï¿½ï¿½ï¿½ï¿½Ã´Ò»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½256ï¿½ï¿½ï¿½ï¿½ï¿½Üµï¿½ï¿½Ö·ï¿½ï¿½ï¿½Ò¶ï¿½Úµï¿½ï¿½ï¿½Ä¿
+const unsigned int M = 2 * N; // ï¿½ï¿½ï¿½ï¿½Óµï¿½ï¿½nï¿½ï¿½Ò¶ï¿½ï¿½ï¿½ï¿½huffmanï¿½ï¿½ï¿½ï¿½Ò»ï¿½ï¿½ï¿½ï¿½2*n-1ï¿½ï¿½ï¿½ï¿½ã£¬ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ò»Î»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½selectï¿½ï¿½ï¿½ï¿½Ñ¡ï¿½ï¿½Ê¹ï¿½ï¿½
 const unsigned long long MAX = 0xffffffffffff;
 
-class Buffer {//»º³åÀà£¬¶ÔÎÄ¼ş½øĞĞ¶ÁÈ¡/Ğ´Èë²Ù×÷µÄÊ±ºòÍ¨¹ıBufferÀà½øĞĞÕû¸ö×Ö·ûµÄ¶ÁÈ¡/Ğ´Èë
+class Buffer
+{ // ï¿½ï¿½ï¿½ï¿½ï¿½à£¬ï¿½ï¿½ï¿½Ä¼ï¿½ï¿½ï¿½ï¿½Ğ¶ï¿½È¡/Ğ´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ê±ï¿½ï¿½Í¨ï¿½ï¿½Bufferï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ö·ï¿½ï¿½Ä¶ï¿½È¡/Ğ´ï¿½ï¿½
 public:
-	unsigned int bits;//Êµ¼Ê×Ö½Ú³¤¶È
-	char ch;//×Ö½Ú
+    unsigned int bits; // Êµï¿½ï¿½ï¿½Ö½Ú³ï¿½ï¿½ï¿½
+    char ch;           // ï¿½Ö½ï¿½
 };
- 
-class HuffmanTree;//huffmanÊ÷ÀàÉùÃ÷
- 
-class treeNode {//huffmanÊ÷½áµãÀà
-	friend HuffmanTree;
+
+class HuffmanTree; // huffmanï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
+
+class treeNode
+{ // huffmanï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
+    friend HuffmanTree;
+
 private:
-	unsigned long long weight;//¸Ã½áµãÒ»¹²³öÏÖÁË¶àÉÙ´Î
-	unsigned int right, left;
-	unsigned int parents;
+    unsigned long long weight; // ï¿½Ã½ï¿½ï¿½Ò»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ë¶ï¿½ï¿½Ù´ï¿½
+    unsigned int right, left;
+    unsigned int parents;
 };
- 
-class HuffmanTree {//huffmanÊ÷Àà
+
+class HuffmanTree
+{ // huffmanï¿½ï¿½ï¿½ï¿½
 private:
-	treeNode nodes[M];//´æ´¢Ê÷µÄÃ¿¸ö½áµãĞÅÏ¢£¬×î¶àM¸ö
-	unsigned int leaf[N];//´æ´¢Ò¶½Úµã×Ö·ûĞÅÏ¢£¬×î¶àN¸ö
-	unsigned int index[N];//´æ´¢Ò¶½ÚµãµÄÏÂ±êÖµ
-	char* leafCode[N];//´æ´¢Ò¶½ÚµãµÄ±àÂëĞÅÏ¢
-	FILE* input, *output;
-	unsigned int num;//Êµ¼ÊÉÏÒ¶½áµã¸öÊı
-	unsigned long long size;//Ò»¹²ÓĞ¶àÉÙ¸ö×Ö·û
-	Buffer buf;//ÊäÈëÊä³ö»º³å
- 
-	//¸¨Öúº¯Êı
-	void write(unsigned int i);//ÏòÎÄ¼şÖĞĞ´ÈëÒ»¸öbite
-	void write(unsigned int num, unsigned int bits);//ÏòÎÄ¼şÖĞĞ´ÈëbitsÎ»µÄnumÊı
-	void writerest();//Èç¹û×îºóbufÀïÃæ»¹ÓĞ×Ö·ûÃ»ÓĞĞ´Èë£¬ÓÃÕâ¸öº¯ÊıÒ»ÆğĞ´Èë
-	void read(unsigned int &i);//´ÓÎÄ¼şÖĞ¶ÁÈ¡Ò»Î»bite£¬ÓÃiÊä³ö
-	void read(unsigned int &num, unsigned int bits);//´ÓÎÄ¼şÖĞ¶ÁÈ¡bitsÎ»µÄÊı£¬²¢ÓÃnumÊä³ö
- 
-	//Encode¸¨Öúº¯Êı
-	void enSieve();//¶ÁÈ¡ÎÄ¼ş£¬²¢ÇÒÍ³¼ÆÎÄ¼şÖĞ×Ö·ûÊı
-	void select(unsigned int pos,unsigned int &t1,unsigned int &t2);//ÔÚ0¡ª¡ªpos¼äÑ¡ÔñÁ½¸öÈ¨ÖØ×îĞ¡µÄ£¬ÓÃt1¡¢t2Êä³ö
-	void enSetTree();//¶ÔĞèÒª±»Ñ¹ËõµÄÎÄ¼şÖĞµÄ×Ö·û½¨Á¢huffmanÊ÷£¬²¢ÇÒÍêÉÆÃ¿¸ö½áµãµÄ±àÂëĞÅÏ¢
- 
-	//Decode¸¨Öúº¯Êı
-	void deSieve();//¶ÁÈ¡ĞèÒª±»½âÑ¹ÎÄ¼ş£¬²¢½¨ÔìÆä¹ş·òÂüÊ÷
- 
+    treeNode nodes[M];     // ï¿½æ´¢ï¿½ï¿½ï¿½ï¿½Ã¿ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ï¢ï¿½ï¿½ï¿½ï¿½ï¿½Mï¿½ï¿½
+    unsigned int leaf[N];  // ï¿½æ´¢Ò¶ï¿½Úµï¿½ï¿½Ö·ï¿½ï¿½ï¿½Ï¢ï¿½ï¿½ï¿½ï¿½ï¿½Nï¿½ï¿½
+    unsigned int index[N]; // ï¿½æ´¢Ò¶ï¿½Úµï¿½ï¿½ï¿½Â±ï¿½Öµ
+    char *leafCode[N];     // ï¿½æ´¢Ò¶ï¿½Úµï¿½Ä±ï¿½ï¿½ï¿½ï¿½ï¿½Ï¢
+    FILE *input, *output;
+    unsigned int num;        // Êµï¿½ï¿½ï¿½ï¿½Ò¶ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
+    unsigned long long size; // Ò»ï¿½ï¿½ï¿½Ğ¶ï¿½ï¿½Ù¸ï¿½ï¿½Ö·ï¿½
+    Buffer buf;              // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
+
+    // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
+    void write(unsigned int i);                      // ï¿½ï¿½ï¿½Ä¼ï¿½ï¿½ï¿½Ğ´ï¿½ï¿½Ò»ï¿½ï¿½bite
+    void write(unsigned int num, unsigned int bits); // ï¿½ï¿½ï¿½Ä¼ï¿½ï¿½ï¿½Ğ´ï¿½ï¿½bitsÎ»ï¿½ï¿½numï¿½ï¿½
+    void writerest();                                // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½bufï¿½ï¿½ï¿½æ»¹ï¿½ï¿½ï¿½Ö·ï¿½Ã»ï¿½ï¿½Ğ´ï¿½ë£¬ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ò»ï¿½ï¿½Ğ´ï¿½ï¿½
+    void read(unsigned int &i);                      // ï¿½ï¿½ï¿½Ä¼ï¿½ï¿½Ğ¶ï¿½È¡Ò»Î»biteï¿½ï¿½ï¿½ï¿½iï¿½ï¿½ï¿½
+    void read(unsigned int &num, unsigned int bits); // ï¿½ï¿½ï¿½Ä¼ï¿½ï¿½Ğ¶ï¿½È¡bitsÎ»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½numï¿½ï¿½ï¿½
+
+    // Encodeï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
+    void enSieve();                                                    // ï¿½ï¿½È¡ï¿½Ä¼ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Í³ï¿½ï¿½ï¿½Ä¼ï¿½ï¿½ï¿½ï¿½Ö·ï¿½ï¿½ï¿½
+    void select(unsigned int pos, unsigned int &t1, unsigned int &t2); // ï¿½ï¿½0ï¿½ï¿½ï¿½ï¿½posï¿½ï¿½Ñ¡ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½È¨ï¿½ï¿½ï¿½ï¿½Ğ¡ï¿½Ä£ï¿½ï¿½ï¿½t1ï¿½ï¿½t2ï¿½ï¿½ï¿½
+    void enSetTree();                                                  // ï¿½ï¿½ï¿½ï¿½Òªï¿½ï¿½Ñ¹ï¿½ï¿½ï¿½ï¿½ï¿½Ä¼ï¿½ï¿½Ğµï¿½ï¿½Ö·ï¿½ï¿½ï¿½ï¿½ï¿½huffmanï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ã¿ï¿½ï¿½ï¿½ï¿½ï¿½Ä±ï¿½ï¿½ï¿½ï¿½ï¿½Ï¢
+
+    // Decodeï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
+    void deSieve(); // ï¿½ï¿½È¡ï¿½ï¿½Òªï¿½ï¿½ï¿½ï¿½Ñ¹ï¿½Ä¼ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
+
 public:
-	void Encode();//¶ÔÎÄ¼ş±àÂë
-	void Decode();//¶ÔÎÄ¼şÒëÂë
+    void Encode(); // ï¿½ï¿½ï¿½Ä¼ï¿½ï¿½ï¿½ï¿½ï¿½
+    void Decode(); // ï¿½ï¿½ï¿½Ä¼ï¿½ï¿½ï¿½ï¿½ï¿½
 };
 
-//¸¨Öúº¯Êı¿é
-void HuffmanTree::write(unsigned int i) {//ÏòÎÄ¼şÖĞĞ´ÈëÒ»¸öbite
-	buf.ch = (buf.ch << 1) + i;//¶Ôch¼ÓÉÏÒ»Î»
-	buf.bits++;//chµÄ°ËÎ»biteµÄÊµ¼ÊÊ¹ÓÃÁ¿¼ÓÒ»
-	if (buf.bits == 8) {//Èç¹ûÈ«²¿ÓÃÍê£¬ÄÇÃ´½«buf.chÊäÈë½øoutputÖĞ£¬²¢½«buf.bits,buf.chÖÃ0ÖØĞÂ¿ªÊ¼ĞÂÒ»ÂÖ¼ÆÊı
-		fputc(buf.ch, output);
-		buf.bits = 0;
-		buf.ch = 0;
-	}
+// ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
+void HuffmanTree::write(unsigned int i)
+{                               // ï¿½ï¿½ï¿½Ä¼ï¿½ï¿½ï¿½Ğ´ï¿½ï¿½Ò»ï¿½ï¿½bite
+    buf.ch = (buf.ch << 1) + i; // ï¿½ï¿½chï¿½ï¿½ï¿½ï¿½Ò»Î»
+    buf.bits++;                 // chï¿½Ä°ï¿½Î»biteï¿½ï¿½Êµï¿½ï¿½Ê¹ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ò»
+    if (buf.bits == 8)
+    { // ï¿½ï¿½ï¿½È«ï¿½ï¿½ï¿½ï¿½ï¿½ê£¬ï¿½ï¿½Ã´ï¿½ï¿½buf.chï¿½ï¿½ï¿½ï¿½ï¿½outputï¿½Ğ£ï¿½ï¿½ï¿½ï¿½ï¿½buf.bits,buf.chï¿½ï¿½0ï¿½ï¿½ï¿½Â¿ï¿½Ê¼ï¿½ï¿½Ò»ï¿½Ö¼ï¿½ï¿½ï¿½
+        fputc(buf.ch, output);
+        buf.bits = 0;
+        buf.ch = 0;
+    }
 }
-void HuffmanTree::write(unsigned int target, unsigned int bits) {//ÏòÎÄ¼şÖĞĞ´ÈëbitsÎ»µÄnumÊı
-	/*Éµ±Æ×ö·¨
-	for (unsigned int i = 0; i < bits; ++i) {//Ò»Î»Ò»Î»µÄ·Å½øÈ¥
-		write((target & 128)>>7 );//´Ó¸ßÎ»ÒÀ´Î·Åµ½µÍÎ»
-		target <<= 1;
-	}
-	*/
- 
-	stack<unsigned int> s;
-	unsigned int i, bit;
-	for (i = 1; i <= bits; i++) {
-	s.push(target & 1);
-	target = (target >> 1);
-	}
-	for (i = 1; i <= bits; i++) {
-	bit = s.top();
-	write(bit);
-	s.pop();
-	}
+void HuffmanTree::write(unsigned int target, unsigned int bits)
+{ // ï¿½ï¿½ï¿½Ä¼ï¿½ï¿½ï¿½Ğ´ï¿½ï¿½bitsÎ»ï¿½ï¿½numï¿½ï¿½
+    /*Éµï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
+    for (unsigned int i = 0; i < bits; ++i) {//Ò»Î»Ò»Î»ï¿½Ä·Å½ï¿½È¥
+        write((target & 128)>>7 );//ï¿½Ó¸ï¿½Î»ï¿½ï¿½ï¿½Î·Åµï¿½ï¿½ï¿½Î»
+        target <<= 1;
+    }
+    */
+
+    stack<unsigned int> s;
+    unsigned int i, bit;
+    for (i = 1; i <= bits; i++)
+    {
+        s.push(target & 1);
+        target = (target >> 1);
+    }
+    for (i = 1; i <= bits; i++)
+    {
+        bit = s.top();
+        write(bit);
+        s.pop();
+    }
 }
-void HuffmanTree::writerest() {//Èç¹û×îºóbufÀïÃæ»¹ÓĞ×Ö·ûÃ»ÓĞĞ´Èë£¬ÓÃÕâ¸öº¯ÊıÒ»ÆğĞ´Èë
-	unsigned int now = buf.bits;
-	if (now>0)
-		for (unsigned int i = 0; i<8 - now; i++)write(0);
+void HuffmanTree::writerest()
+{ // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½bufï¿½ï¿½ï¿½æ»¹ï¿½ï¿½ï¿½Ö·ï¿½Ã»ï¿½ï¿½Ğ´ï¿½ë£¬ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ò»ï¿½ï¿½Ğ´ï¿½ï¿½
+    unsigned int now = buf.bits;
+    if (now > 0)
+        for (unsigned int i = 0; i < 8 - now; i++)
+            write(0);
 }
-void HuffmanTree::read(unsigned int &i) {//´ÓÎÄ¼şÖĞ¶ÁÈ¡Ò»Î»bite£¬ÓÃiÊä³ö
-	if (buf.bits == 0) {
-		buf.bits = 8;
-		buf.ch = fgetc(input);
-	}
-	i = (buf.ch & 128) >> 7;
-	buf.bits--;
-	buf.ch <<= 1;
- 
+void HuffmanTree::read(unsigned int &i)
+{ // ï¿½ï¿½ï¿½Ä¼ï¿½ï¿½Ğ¶ï¿½È¡Ò»Î»biteï¿½ï¿½ï¿½ï¿½iï¿½ï¿½ï¿½
+    if (buf.bits == 0)
+    {
+        buf.bits = 8;
+        buf.ch = fgetc(input);
+    }
+    i = (buf.ch & 128) >> 7;
+    buf.bits--;
+    buf.ch <<= 1;
 }
-void HuffmanTree::read(unsigned int &target, unsigned int bits) {//´ÓÎÄ¼şÖĞ¶ÁÈ¡bitsÎ»µÄÊı£¬²¢ÓÃnumÊä³ö
-	unsigned int tmp;
-	target = 0;
-	for (unsigned int i = 0; i < bits; ++i) {
-		read(tmp);
-		target = (target << 1) + tmp;
-	}
+void HuffmanTree::read(unsigned int &target, unsigned int bits)
+{ // ï¿½ï¿½ï¿½Ä¼ï¿½ï¿½Ğ¶ï¿½È¡bitsÎ»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½numï¿½ï¿½ï¿½
+    unsigned int tmp;
+    target = 0;
+    for (unsigned int i = 0; i < bits; ++i)
+    {
+        read(tmp);
+        target = (target << 1) + tmp;
+    }
 }
 
-//Encode¸¨Öúº¯Êı¿é
-void HuffmanTree::enSieve() {//¶ÁÈ¡ÎÄ¼ş£¬²¢ÇÒÍ³¼ÆÎÄ¼şÖĞ×Ö·ûÊı
-	char inName[1000], outName[1000];
-	cout << "Input file name that you want to code:";
-	cin >> inName;
-	cout << "Input target file name:";
-	cin >> outName;
-	if ((input = fopen(inName, "rb")) == NULL) {
-		cout << "Can not open file." << endl;
-		system("pause");
-		exit(1);
-	}
-	if (feof(input)) {
-		cout << "Empty source file" << endl;
-		system("pause");
-		exit(1);
-	}
-	if ((output = fopen(outName, "wb")) == NULL) {
-		cout << "Can not open file." << endl;;
-		system("pause");
-		exit(1);
-	}
- 
-	//´ÓÎÄ¼şÖĞ¶ÁÈ¡×Ö·û£¬²¢Í³¼Æ×Ö·û³öÏÖÆµÂÊ
-	rewind(input);
-	unsigned int ch;
-	size = 0;
-	for (unsigned int i = 0; i < N; ++i) {
-		leaf[i] = 0;
-		index[i] = 0;
-	}
-	for (unsigned int i = 0; i < M; ++i) {
-		nodes[i].weight = 0;
-		nodes[i].left = nodes[i].right = nodes[i].parents = M-1;
-	}
-	ch = fgetc(input);
-	while (!feof(input)) {
-		leaf[ch]++;
-		size++;
-		ch = fgetc(input);
-	}
- 
-	//nodes[N-1].weightÖÃÎª×î´ó
-	nodes[M-1].weight = MAX;
- 
-	//É¸µô³öÏÖÆµÂÊÎª0µÄ×Ö·û£¬²¢Ğ´Èënodes£¬indexÊı×é£¬²¢ĞŞ¸ÄnumÖµ
-	num = 0;
-	for (unsigned int i = 0; i < N; ++i)
-		if (leaf[i]) {
-			nodes[num].weight = leaf[i];
-			leaf[i] = num;
-			index[num] = i;
-			num++;
-		}
-	if (!num) {
-		cout << "doesn't have a word" << endl;
-		system("pause");
-		exit(1);
-	}
+// Encodeï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
+void HuffmanTree::enSieve()
+{ // ï¿½ï¿½È¡ï¿½Ä¼ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Í³ï¿½ï¿½ï¿½Ä¼ï¿½ï¿½ï¿½ï¿½Ö·ï¿½ï¿½ï¿½
+    char inName[1000], outName[1000];
+    cout << "Input file name that you want to code:";
+    cin >> inName;
+    cout << "Input target file name:";
+    cin >> outName;
+    if ((input = fopen(inName, "rb")) == NULL)
+    {
+        cout << "Can not open file." << endl;
+        system("pause");
+        exit(1);
+    }
+    if (feof(input))
+    {
+        cout << "Empty source file" << endl;
+        system("pause");
+        exit(1);
+    }
+    if ((output = fopen(outName, "wb")) == NULL)
+    {
+        cout << "Can not open file." << endl;
+        ;
+        system("pause");
+        exit(1);
+    }
+
+    // ï¿½ï¿½ï¿½Ä¼ï¿½ï¿½Ğ¶ï¿½È¡ï¿½Ö·ï¿½ï¿½ï¿½ï¿½ï¿½Í³ï¿½ï¿½ï¿½Ö·ï¿½ï¿½ï¿½ï¿½ï¿½Æµï¿½ï¿½
+    rewind(input);
+    unsigned int ch;
+    size = 0;
+    for (unsigned int i = 0; i < N; ++i)
+    {
+        leaf[i] = 0;
+        index[i] = 0;
+    }
+    for (unsigned int i = 0; i < M; ++i)
+    {
+        nodes[i].weight = 0;
+        nodes[i].left = nodes[i].right = nodes[i].parents = M - 1;
+    }
+    ch = fgetc(input);
+    while (!feof(input))
+    {
+        leaf[ch]++;
+        size++;
+        ch = fgetc(input);
+    }
+
+    // nodes[N-1].weightï¿½ï¿½Îªï¿½ï¿½ï¿½
+    nodes[M - 1].weight = MAX;
+
+    // É¸ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Æµï¿½ï¿½Îª0ï¿½ï¿½ï¿½Ö·ï¿½ï¿½ï¿½ï¿½ï¿½Ğ´ï¿½ï¿½nodesï¿½ï¿½indexï¿½ï¿½ï¿½é£¬ï¿½ï¿½ï¿½Ş¸ï¿½numÖµ
+    num = 0;
+    for (unsigned int i = 0; i < N; ++i)
+        if (leaf[i])
+        {
+            nodes[num].weight = leaf[i];
+            leaf[i] = num;
+            index[num] = i;
+            num++;
+        }
+    if (!num)
+    {
+        cout << "doesn't have a word" << endl;
+        system("pause");
+        exit(1);
+    }
 }
 
- 
-void HuffmanTree::select(unsigned int pos, unsigned int &t1,unsigned int &t2) {//ÔÚ0¡ª¡ªpos¼äÑ¡ÔñÁ½¸öÈ¨ÖØ×îĞ¡µÄ£¬ÓÃt1¡¢t2Êä³ö
-	t1 = M-1, t2 = M-1;
-	for (unsigned int i = 0; i < pos; ++i) {
-		if (nodes[i].weight < nodes[t1].weight&&nodes[i].parents==M-1)
-			t1 = i;
-	}
-	for (unsigned int i = 0; i < pos; ++i) {
-		if (nodes[i].weight < nodes[t2].weight&&i != t1&&nodes[i].parents == M-1)
-			t2 = i;
-	}
+void HuffmanTree::select(unsigned int pos, unsigned int &t1, unsigned int &t2)
+{ // ï¿½ï¿½0ï¿½ï¿½ï¿½ï¿½posï¿½ï¿½Ñ¡ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½È¨ï¿½ï¿½ï¿½ï¿½Ğ¡ï¿½Ä£ï¿½ï¿½ï¿½t1ï¿½ï¿½t2ï¿½ï¿½ï¿½
+    t1 = M - 1, t2 = M - 1;
+    for (unsigned int i = 0; i < pos; ++i)
+    {
+        if (nodes[i].weight < nodes[t1].weight && nodes[i].parents == M - 1)
+            t1 = i;
+    }
+    for (unsigned int i = 0; i < pos; ++i)
+    {
+        if (nodes[i].weight < nodes[t2].weight && i != t1 && nodes[i].parents == M - 1)
+            t2 = i;
+    }
 }
 
- 
-void HuffmanTree::enSetTree() {//¶ÔĞèÒª±»Ñ¹ËõµÄÎÄ¼şÖĞµÄ×Ö·û½¨Á¢huffmanÊ÷£¬²¢ÇÒÍêÉÆÃ¿¸ö½áµãµÄ±àÂëĞÅÏ¢
-	//½¨Á¢huffmanÊ÷
-	for (unsigned int i = num; i < num * 2 - 1; ++i) {
-		unsigned int t1, t2;
-		select(i, t1, t2);
-		nodes[i].weight = nodes[t1].weight + nodes[t2].weight;
-		nodes[i].left = t1;
-		nodes[i].right = t2;
-		nodes[t1].parents = nodes[t2].parents = i;
-	}
- 
-	for (int i = 0; i < N; ++i)
-		leafCode[i] = NULL;
- 
-	//¶ÔÃ¿¸ö½áµã½øĞĞ±àÂë
-	unsigned int start, c, f, i;
-	char *cd = new char[num];                 //±àÂëÁÙÊ±±äÁ¿
-	for (i = 0; i < N; i++)
-		if (leafCode[i] != NULL) {
-			delete[]leafCode[i];  //ÊÍ·Å´æ´¢¿Õ¼ä
-			leafCode[i] = NULL;
-		}
-	cd[num - 1] = '\0';         //±àÂë½áÊø·û
-	for (i = 0; i < num; i++) {    //ÖğÎ»ÇóHuffman±àÂë
-		start = num - 1;        //±àÂë½áÊø·ûÎ»ÖÃ
-		for (c = i, f = nodes[i].parents; f != M - 1; c = f, f = nodes[c].parents) { //´ÓÒ¶µ½¸ùÇó±àÂë
-			if (nodes[f].left == c)cd[--start] = '0';
-			else cd[--start] = '1';
-		}
-		leafCode[i] = new char[num - start];      //ÎªµÚi¸ö×Ö·û±àÂë·ÖÅä¿Õ¼ä
-		strcpy(leafCode[i], &cd[start]);            //´Ócd¸´ÖÆ±àÂëµ½HuffmanCode
-	}
-	delete cd;
+void HuffmanTree::enSetTree()
+{ // ï¿½ï¿½ï¿½ï¿½Òªï¿½ï¿½Ñ¹ï¿½ï¿½ï¿½ï¿½ï¿½Ä¼ï¿½ï¿½Ğµï¿½ï¿½Ö·ï¿½ï¿½ï¿½ï¿½ï¿½huffmanï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ã¿ï¿½ï¿½ï¿½ï¿½ï¿½Ä±ï¿½ï¿½ï¿½ï¿½ï¿½Ï¢
+    // ï¿½ï¿½ï¿½ï¿½huffmanï¿½ï¿½
+    for (unsigned int i = num; i < num * 2 - 1; ++i)
+    {
+        unsigned int t1, t2;
+        select(i, t1, t2);
+        nodes[i].weight = nodes[t1].weight + nodes[t2].weight;
+        nodes[i].left = t1;
+        nodes[i].right = t2;
+        nodes[t1].parents = nodes[t2].parents = i;
+    }
+
+    for (int i = 0; i < N; ++i)
+        leafCode[i] = NULL;
+
+    // ï¿½ï¿½Ã¿ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ğ±ï¿½ï¿½ï¿½
+    unsigned int start, c, f, i;
+    char *cd = new char[num]; // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ê±ï¿½ï¿½ï¿½ï¿½
+    for (i = 0; i < N; i++)
+        if (leafCode[i] != NULL)
+        {
+            delete[] leafCode[i]; // ï¿½Í·Å´æ´¢ï¿½Õ¼ï¿½
+            leafCode[i] = NULL;
+        }
+    cd[num - 1] = '\0'; // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
+    for (i = 0; i < num; i++)
+    {                    // ï¿½ï¿½Î»ï¿½ï¿½Huffmanï¿½ï¿½ï¿½ï¿½
+        start = num - 1; // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Î»ï¿½ï¿½
+        for (c = i, f = nodes[i].parents; f != M - 1; c = f, f = nodes[c].parents)
+        { // ï¿½ï¿½Ò¶ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
+            if (nodes[f].left == c)
+                cd[--start] = '0';
+            else
+                cd[--start] = '1';
+        }
+        leafCode[i] = new char[num - start]; // Îªï¿½ï¿½iï¿½ï¿½ï¿½Ö·ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Õ¼ï¿½
+        strcpy(leafCode[i], &cd[start]);     // ï¿½ï¿½cdï¿½ï¿½ï¿½Æ±ï¿½ï¿½ëµ½HuffmanCode
+    }
+    delete cd;
 }
 
- 
-void HuffmanTree::Encode() {//¶ÔÎÄ¼ş±àÂë
-	enSieve();//³õÊ¼»¯input£¬output£»Í³¼ÆÎÄ¼şÖĞ×Ö·û
-	enSetTree();//¸ù¾İenSieveÍê³ÉhuffmanÊ÷µÄ½¨Á¢Óë¶Ô×Ö·û½øĞĞ±àÂë
- 
-	rewind(output);
-	rewind(input);
-	//ÏòoutputµÄ¿ªÍ·ÖĞĞ´ÈëÊ÷½á¹¹
-	buf.bits = 0;
-	buf.ch = 0;
-	fwrite(&size,sizeof(unsigned long long),1,output);//Ğ´Èësize
-	write(num, 8);//½«Ê÷½á¹¹ÖĞµÄÒ¶½áµã¸öÊıĞ´Èë
-	for (unsigned int i = 0; i < num; ++i)//½«Ê÷½ÚµãÖĞµÄÒ¶½ÚµãĞ´Èë
-		fwrite(&index[i], sizeof(char), 1, output);
-	//Ñ¡Ôñnum×î´óĞèÒª¶àÉÙÎ»À´´æ´¢
-	unsigned maxbit = 1;
-	unsigned int tmp = num * 2 - 1;
-	while (tmp) {
-		maxbit++;
-		tmp >>= 1;
-	}
-	for (unsigned int i = num; i < num * 2 - 1; ++i) {//Ğ´Èë×óÓÒº¢×ÓĞÅÏ¢
-		write(nodes[i].left, maxbit);
-		write(nodes[i].right, maxbit);
-	}
- 
-	//Ğ´Èë±àÂëĞÅÏ¢
-	unsigned int ch;
-	ch = fgetc(input);
-	while (!feof(input)) {
-		unsigned int start = 0;//ÅĞ¶Ï¶ÔchµÄ±àÂëleafCode[loc]µÄÆğÊ¼Î»ÖÃ
-		while (leafCode[leaf[ch]][start] != '\0') {
-			if (leafCode[leaf[ch]][start] == '1')write(1);
-			else write(0);
-			++start;
-		}
-		ch = fgetc(input);
-	}
-	writerest();//Ğ´ÈëÊ£ÏÂµÄ×Ö·û
-	cout << "Done!\n\n";
-	fclose(input);
-	fclose(output);
+void HuffmanTree::Encode()
+{                // ï¿½ï¿½ï¿½Ä¼ï¿½ï¿½ï¿½ï¿½ï¿½
+    enSieve();   // ï¿½ï¿½Ê¼ï¿½ï¿½inputï¿½ï¿½outputï¿½ï¿½Í³ï¿½ï¿½ï¿½Ä¼ï¿½ï¿½ï¿½ï¿½Ö·ï¿½
+    enSetTree(); // ï¿½ï¿½ï¿½ï¿½enSieveï¿½ï¿½ï¿½huffmanï¿½ï¿½ï¿½Ä½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ö·ï¿½ï¿½ï¿½ï¿½Ğ±ï¿½ï¿½ï¿½
+
+    rewind(output);
+    rewind(input);
+    // ï¿½ï¿½outputï¿½Ä¿ï¿½Í·ï¿½ï¿½Ğ´ï¿½ï¿½ï¿½ï¿½ï¿½á¹¹
+    buf.bits = 0;
+    buf.ch = 0;
+    fwrite(&size, sizeof(unsigned long long), 1, output); // Ğ´ï¿½ï¿½size
+    write(num, 8);                                        // ï¿½ï¿½ï¿½ï¿½ï¿½á¹¹ï¿½Ğµï¿½Ò¶ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ğ´ï¿½ï¿½
+    for (unsigned int i = 0; i < num; ++i)                // ï¿½ï¿½ï¿½ï¿½ï¿½Úµï¿½ï¿½Ğµï¿½Ò¶ï¿½Úµï¿½Ğ´ï¿½ï¿½
+        fwrite(&index[i], sizeof(char), 1, output);
+    // Ñ¡ï¿½ï¿½numï¿½ï¿½ï¿½ï¿½ï¿½Òªï¿½ï¿½ï¿½ï¿½Î»ï¿½ï¿½ï¿½æ´¢
+    unsigned maxbit = 1;
+    unsigned int tmp = num * 2 - 1;
+    while (tmp)
+    {
+        maxbit++;
+        tmp >>= 1;
+    }
+    for (unsigned int i = num; i < num * 2 - 1; ++i)
+    { // Ğ´ï¿½ï¿½ï¿½ï¿½ï¿½Òºï¿½ï¿½ï¿½ï¿½ï¿½Ï¢
+        write(nodes[i].left, maxbit);
+        write(nodes[i].right, maxbit);
+    }
+
+    // Ğ´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ï¢
+    unsigned int ch;
+    ch = fgetc(input);
+    while (!feof(input))
+    {
+        unsigned int start = 0; // ï¿½Ğ¶Ï¶ï¿½chï¿½Ä±ï¿½ï¿½ï¿½leafCode[loc]ï¿½ï¿½ï¿½ï¿½Ê¼Î»ï¿½ï¿½
+        while (leafCode[leaf[ch]][start] != '\0')
+        {
+            if (leafCode[leaf[ch]][start] == '1')
+                write(1);
+            else
+                write(0);
+            ++start;
+        }
+        ch = fgetc(input);
+    }
+    writerest(); // Ğ´ï¿½ï¿½Ê£ï¿½Âµï¿½ï¿½Ö·ï¿½
+    cout << "Done!\n\n";
+    fclose(input);
+    fclose(output);
 }
 
-//Decode¸¨Öúº¯Êı¿é
-void HuffmanTree::deSieve() {//¶ÁÈ¡ĞèÒª±»½âÑ¹ÎÄ¼ş£¬²¢½¨ÔìÆä¹ş·òÂüÊ÷
-	char inName[1000], outName[1000];
-	cout << "Input file name that you want to decode:";
-	cin >> inName;
-	cout << "Input target file name:";
-	cin >> outName;
-	if ((input = fopen(inName, "rb")) == NULL) {
-		cout << "Can not open file." << endl;
-		system("pause");
-		exit(1);
-	}
-	if (feof(input)) {
-		cout << "Empty source file" << endl;
-		system("pause");
-		exit(1);
-	}
-	if ((output = fopen(outName, "wb")) == NULL) {
-		cout << "Can not open file." << endl;;
-		system("pause");
-		exit(1);
-	}
- 
-	//¿ªÊ¼¶ÁÈ¡Ê÷½á¹¹
-	rewind(input);
-	for (unsigned int i = 0; i < M; ++i) {
-		nodes[i].parents = nodes[i].right = nodes[i].left = N-1;
-	}
- 
-	buf.bits = 0; //Çå¿Õ»º³åÇø
-	buf.ch = 0;
-	fread(&size,sizeof(unsigned long long),1, input);//¶ÁÈ¡size
-	read(num, 8);//¶ÁÈ¡Ê÷½á¹¹ÖĞµÄÒ¶½áµã¸öÊı
-	if (num == 0)num = 256;
-	for (unsigned int i = 0; i < num; ++i)//¶ÁÈ¡Ê÷½ÚµãÖĞµÄÒ¶½Úµã
-		fread(&index[i], sizeof(char), 1, input);
-	//Ñ¡Ôñnum×î´óĞèÒª¶àÉÙÎ»À´´æ´¢
-	unsigned maxbit = 1;
-	unsigned int tmp = num * 2 - 1;
- 
-	while (tmp) {
-		maxbit++;
-		tmp >>= 1;
-	}
- 
-	for (unsigned int i = num; i < num * 2 - 1; ++i) {//¶ÁÈ¡×óÓÒº¢×ÓĞÅÏ¢
-		read(nodes[i].left, maxbit);
-		read(nodes[i].right, maxbit);
-		nodes[nodes[i].left].parents = nodes[nodes[i].right].parents = i;
-	}
+// Decodeï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
+void HuffmanTree::deSieve()
+{ // ï¿½ï¿½È¡ï¿½ï¿½Òªï¿½ï¿½ï¿½ï¿½Ñ¹ï¿½Ä¼ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
+    char inName[1000], outName[1000];
+    cout << "Input file name that you want to decode:";
+    cin >> inName;
+    cout << "Input target file name:";
+    cin >> outName;
+    if ((input = fopen(inName, "rb")) == NULL)
+    {
+        cout << "Can not open file." << endl;
+        system("pause");
+        exit(1);
+    }
+    if (feof(input))
+    {
+        cout << "Empty source file" << endl;
+        system("pause");
+        exit(1);
+    }
+    if ((output = fopen(outName, "wb")) == NULL)
+    {
+        cout << "Can not open file." << endl;
+        ;
+        system("pause");
+        exit(1);
+    }
+
+    // ï¿½ï¿½Ê¼ï¿½ï¿½È¡ï¿½ï¿½ï¿½á¹¹
+    rewind(input);
+    for (unsigned int i = 0; i < M; ++i)
+    {
+        nodes[i].parents = nodes[i].right = nodes[i].left = N - 1;
+    }
+
+    buf.bits = 0; // ï¿½ï¿½Õ»ï¿½ï¿½ï¿½ï¿½ï¿½
+    buf.ch = 0;
+    fread(&size, sizeof(unsigned long long), 1, input); // ï¿½ï¿½È¡size
+    read(num, 8);                                       // ï¿½ï¿½È¡ï¿½ï¿½ï¿½á¹¹ï¿½Ğµï¿½Ò¶ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
+    if (num == 0)
+        num = 256;
+    for (unsigned int i = 0; i < num; ++i) // ï¿½ï¿½È¡ï¿½ï¿½ï¿½Úµï¿½ï¿½Ğµï¿½Ò¶ï¿½Úµï¿½
+        fread(&index[i], sizeof(char), 1, input);
+    // Ñ¡ï¿½ï¿½numï¿½ï¿½ï¿½ï¿½ï¿½Òªï¿½ï¿½ï¿½ï¿½Î»ï¿½ï¿½ï¿½æ´¢
+    unsigned maxbit = 1;
+    unsigned int tmp = num * 2 - 1;
+
+    while (tmp)
+    {
+        maxbit++;
+        tmp >>= 1;
+    }
+
+    for (unsigned int i = num; i < num * 2 - 1; ++i)
+    { // ï¿½ï¿½È¡ï¿½ï¿½ï¿½Òºï¿½ï¿½ï¿½ï¿½ï¿½Ï¢
+        read(nodes[i].left, maxbit);
+        read(nodes[i].right, maxbit);
+        nodes[nodes[i].left].parents = nodes[nodes[i].right].parents = i;
+    }
 }
 
- 
-void HuffmanTree::Decode() {
-	deSieve();
- 
-	//¿ªÊ¼ÒëÂë
-	rewind(output);
-	unsigned int tmp;
-	read(tmp);
-	for (int i = 0; i < size; ++i) {
-		unsigned int loc = 2 * num - 2;
-		while ((nodes[loc].left != N-1 || nodes[loc].right != N-1) && !feof(input)) {
-			if (tmp == 0)loc = nodes[loc].left;
-			else loc = nodes[loc].right;
-			read(tmp);
-		}
-		fputc(index[loc], output);
-	}
-	cout << "Done!\n\n";
-	fclose(input);
-	fclose(output);
+void HuffmanTree::Decode()
+{
+    deSieve();
+
+    // ï¿½ï¿½Ê¼ï¿½ï¿½ï¿½ï¿½
+    rewind(output);
+    unsigned int tmp;
+    read(tmp);
+    for (int i = 0; i < size; ++i)
+    {
+        unsigned int loc = 2 * num - 2;
+        while ((nodes[loc].left != N - 1 || nodes[loc].right != N - 1) && !feof(input))
+        {
+            if (tmp == 0)
+                loc = nodes[loc].left;
+            else
+                loc = nodes[loc].right;
+            read(tmp);
+        }
+        fputc(index[loc], output);
+    }
+    cout << "Done!\n\n";
+    fclose(input);
+    fclose(output);
 }
- 
-int main(void) {
-	cout << sizeof(char) << endl;
-	char choose = '1';
-	while (choose != '3') {
-		HuffmanTree tree;
-		cout << "1.Huffman Encode" << endl;
-		cout << "2.Huffman Decode" << endl;
-		cout << "3.exit" << endl;
-		cin >> choose;
-		switch (choose) {
-		case'1':tree.Encode(); break;
-		case'2':tree.Decode(); break;
-		default:break;
-		}
-	}
-//	system("pause");
-	return 0;
+
+class ImageCompress
+{
+public:
+    // å‹ç¼©å›¾ç‰‡,qualityèŒƒå›´1-100,1ä¸ºæœ€ä½è´¨é‡,100ä¸ºæœ€é«˜è´¨é‡
+    static bool compress(const string &input_name, const string &output_name, int quality)
+    {
+        int width, height, channels;
+        unsigned char *image_data = stbi_load(input_name.c_str(), &width, &height, &channels, 0);
+        if (!image_data)
+        {
+            return false;
+        }
+
+        bool success = false;
+        string ext = get_file_extension(output_name);
+
+        if (ext == "jpg" || ext == "jpeg")
+        {
+            success = stbi_write_jpg(output_name.c_str(), width, height, channels, image_data, quality);
+        }
+        else if (ext == "png")
+        {
+            // å¯¹äºPNGï¼Œæˆ‘ä»¬å…ˆå°†è´¨é‡è½¬æ¢ä¸ºå‹ç¼©çº§åˆ«ï¼ˆ1-100ï¼‰
+            // ç„¶åæ ¹æ®è´¨é‡ç­‰çº§è°ƒæ•´å›¾åƒæ•°æ®
+            unsigned char *compressed_data = new unsigned char[width * height * channels];
+
+            // æ ¹æ®qualityè°ƒæ•´å›¾åƒè´¨é‡
+            float compression_ratio = (100 - quality) / 100.0f;
+            for (int i = 0; i < width * height * channels; i++)
+            {
+                // å¯¹æ¯ä¸ªåƒç´ è¿›è¡Œé‡åŒ–ï¼Œè´¨é‡è¶Šä½ï¼Œé‡åŒ–æ­¥é•¿è¶Šå¤§
+                int step = 1 + (int)(compression_ratio * 7); // 1-8çš„é‡åŒ–æ­¥é•¿
+                compressed_data[i] = (image_data[i] / step) * step;
+            }
+
+            // ä½¿ç”¨å‹ç¼©åçš„æ•°æ®å†™å…¥PNG
+            success = stbi_write_png(output_name.c_str(), width, height, channels, compressed_data, width * channels);
+            delete[] compressed_data;
+        }
+        else if (ext == "bmp")
+        {
+            success = stbi_write_bmp(output_name.c_str(), width, height, channels, image_data);
+        }
+        else if (ext == "tga")
+        {
+            success = stbi_write_tga(output_name.c_str(), width, height, channels, image_data);
+        }
+
+        stbi_image_free(image_data);
+        return success;
+    }
+
+private:
+    static string get_file_extension(const string &path)
+    {
+        size_t dot_pos = path.find_last_of(".");
+        if (dot_pos != string::npos)
+        {
+            string ext = path.substr(dot_pos + 1);
+            // è½¬æ¢ä¸ºå°å†™
+            for (char &c : ext)
+            {
+                c = tolower(c);
+            }
+            return ext;
+        }
+        return "";
+    }
+};
+
+int main(void)
+{
+    char choose = '1';
+    while (choose != '4')
+    {
+        cout << "1.Huffman Encode" << endl;
+        cout << "2.Huffman Decode" << endl;
+        cout << "3.Image Compress" << endl;
+        cout << "4.exit" << endl;
+        cin >> choose;
+
+        switch (choose)
+        {
+        case '1':
+        {
+            HuffmanTree tree;
+            tree.Encode();
+            break;
+        }
+        case '2':
+        {
+            HuffmanTree tree;
+            tree.Decode();
+            break;
+        }
+        case '3':
+        {
+            string input_name, output_name;
+            int quality;
+            cout << "Input image name (with extension): ";
+            cin >> input_name;
+            cout << "Output image name (with extension): ";
+            cin >> output_name;
+            cout << "Compression quality (1-100): ";
+            cin >> quality;
+
+            if (quality < 1)
+                quality = 1;
+            if (quality > 100)
+                quality = 100;
+
+            if (ImageCompress::compress(input_name, output_name, quality))
+            {
+                cout << "Image compressed successfully!" << endl;
+            }
+            else
+            {
+                cout << "Failed to compress image." << endl;
+            }
+            break;
+        }
+        default:
+            break;
+        }
+    }
+    return 0;
 }
